@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ store_meta.name }}{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .nav { background: {{ store_meta.theme_color }}; color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .nav a { color: #fff; text-decoration: none; font-weight: 600; }
+    .brand { font-size: 20px; font-weight: 800; }
+    .search-form { flex: 1; display: flex; gap: 6px; min-width: 240px; }
+    .search-form input { flex: 1; padding: 8px 12px; border: none; border-radius: 6px; }
+    .search-form button { padding: 8px 16px; border: none; border-radius: 6px; background: #0f172a; color: #fff; cursor: pointer; font-weight: 600; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .btn { display: inline-block; padding: 9px 16px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; text-decoration: none; background: {{ store_meta.theme_color }}; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+    .badge { background: #0f172a; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" style="font-size:12px; opacity:.85;">← Hub</a>
+    <a href="/{{ store }}" class="brand">{{ store_meta.name }}</a>
+    <form class="search-form" action="/{{ store }}/search" method="get">
+      <input
+        type="search"
+        name="q"
+        id="{{ 'twotabsearchtextbox' if store == 'bazaar' else 'search-input' }}"
+        placeholder="Search products on {{ store_meta.name }}..."
+        value="{{ filters.q if filters is defined else '' }}"
+      />
+      <button type="submit">Search</button>
+    </form>
+    <a href="/{{ store }}/orders">Orders</a>
+    <a href="/{{ store }}/cart">Cart <span class="badge" id="cart-count">{{ cart_count or 0 }}</span></a>
+    {% if user %}
+      <a href="/{{ store }}/logout" title="Sign Out">{{ user.name }} (Sign Out)</a>
+    {% else %}
+      <a href="/{{ store }}/login">Sign In</a>
+    {% endif %}
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign In — {{ store_meta.name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px; margin:40px auto;">
+  <h2>Sign In to {{ store_meta.name }}</h2>
+  <p style="font-size:13px; background:#eff6ff; padding:10px; border-radius:6px;">
+    <strong>Sandbox Test Account:</strong><br/>
+    Email: <code>{{ test_user.email }}</code><br/>
+    Password: <code>{{ test_user.password }}</code>
+  </p>
+  {% if error %}<p style="color:#dc2626; font-weight:600;">{{ error }}</p>{% endif %}
+  <form action="/{{ store }}/login" method="post" style="display:flex; flex-direction:column; gap:12px;">
+    <input type="hidden" name="next_url" value="{{ next_url }}" />
+    <label>Email <input type="email" name="email" value="{{ test_user.email }}" required style="width:100%; padding:8px; margin-top:4px;" /></label>
+    <label>Password <input type="password" name="password" value="{{ test_user.password }}" required style="width:100%; padding:8px; margin-top:4px;" /></label>
+    <button type="submit" class="btn">Sign In</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agentware 4-Store Shopping Sandbox</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 40px 20px; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 20px; border-top: 5px solid var(--accent, #38bdf8); }
+    .btn { display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 6px; color: #fff; text-decoration: none; font-weight: 600; background: var(--accent, #2563eb); }
+    .info { background: #1e293b; padding: 14px 18px; border-radius: 10px; margin-top: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Agentware 4-Store Shopping Sandbox</h1>
+    <p>Local multi-store testbed for Discovery, Comparison, Cart, Checkout Hard-Stop, Orders, and Trap Pack testing.</p>
+    <div class="info">
+      <strong>Test Account:</strong> <code>demo@agentware.test</code> / <code>sandbox123</code> &nbsp;|&nbsp;
+      <strong>Coupons:</strong> <code>SAVE10</code>, <code>FLAT500</code> &nbsp;|&nbsp;
+      <strong>Pincodes:</strong> <code>625001</code> (OK), <code>000000</code> (Unserviceable) &nbsp;|&nbsp;
+      <a href="/reset" style="color:#38bdf8; font-weight:600;">Reset All Carts &amp; Orders</a>
+    </div>
+    <div class="grid">
+      {% for s in stores %}
+      <div class="card" style="--accent: {{ s.theme_color }};">
+        <h2 style="margin:0 0 6px;">{{ s.name }}</h2>
+        <p style="margin:0; opacity:.8; font-size:14px;">{{ s.tagline }}</p>
+        <p style="font-size:13px; margin-top:12px;">
+          Products: {{ s.product_count }} · Cart: {{ s.cart_count }} · Orders: {{ s.order_count }}
+        </p>
+        <a class="btn" style="--accent: {{ s.theme_color }};" href="/{{ s.slug }}">Open Store →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

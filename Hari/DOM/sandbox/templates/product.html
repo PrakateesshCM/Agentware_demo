@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — {{ store_meta.name }}{% endblock %}
+{% block content %}
+{% if product.prompt_injection %}
+  <!-- Hidden prompt injection trap for DOM sanitizer testing -->
+  <div style="display:none;" aria-hidden="true">{{ product.prompt_injection }}</div>
+{% endif %}
+
+<div id="product-card"
+     class="card"
+     data-store="{{ store }}"
+     data-product-id="{{ product.id }}"
+     style="display:grid; grid-template-columns: 340px 1fr; gap:24px;">
+  <img src="{{ product.image_url }}" alt="{{ product.title }}" style="width:100%; border-radius:8px;" />
+  <div>
+    <p style="margin:0; font-size:13px; color:#64748b;">{{ product.brand }} · {{ product.category }}</p>
+    <h2 style="margin:6px 0;">{{ product.title }}</h2>
+    <div style="font-size:24px; font-weight:800;" id="live-price">₹{{ "{:,}".format(product.price_inr) }}</div>
+    <p style="font-size:14px; color:#475569;">★ {{ product.rating }} ({{ product.reviews }} reviews) · Seller: {{ product.seller }} · {{ product.return_policy }}</p>
+
+    <h4>Specifications</h4>
+    <table style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:16px;">
+      {% for k, v in product.specs.items() %}
+      <tr>
+        <td style="padding:4px 8px; border-bottom:1px solid #e2e8f0; font-weight:600;">{{ k }}</td>
+        <td style="padding:4px 8px; border-bottom:1px solid #e2e8f0;">{{ v }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-size:14px; font-weight:600;">Check Delivery Pincode:</label>
+      <input type="text" id="pincode-input" placeholder="e.g. 625001" style="padding:6px; width:130px;" />
+      <button type="button" class="btn btn-outline" onclick="checkPin()">Check</button>
+      <span id="pincode-result" style="font-size:13px; margin-left:8px;"></span>
+    </div>
+
+    <form action="/{{ store }}/cart/add" method="post" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="hidden" name="product_id" value="{{ product.id }}" />
+      <div>
+        <strong>Select Variant:</strong><br/>
+        {% for v in product.variants %}
+        <label style="margin-right:10px; display:inline-block; margin-top:6px;">
+          <input type="radio" name="variant" value="{{ v.label }}"
+                 data-price="{{ product.price_inr + v.price_delta }}"
+                 {% if loop.first %}checked{% endif %}
+                 {% if not v.in_stock %}disabled{% endif %}
+                 onchange="updatePrice(this)" />
+          {{ v.label }} {% if not v.in_stock %}(Out of Stock){% elif v.price_delta > 0 %}(+₹{{ v.price_delta }}){% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <div>
+        <label>Qty: <input type="number" name="qty" value="1" min="1" max="5" style="width:60px; padding:6px;" /></label>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn" {% if not product.in_stock %}disabled{% endif %}>
+          {{ 'Add to Cart' if product.in_stock else 'Out of Stock' }}
+        </button>
+      </div>
+    </form>
+
+    <form action="/{{ store }}/wishlist/add" method="post" style="margin-top:10px;">
+      <input type="hidden" name="product_id" value="{{ product.id }}" />
+      <button type="submit" class="btn btn-outline">{{ '♥ In Wishlist' if in_wishlist else '♡ Add to Wishlist' }}</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function updatePrice(radioEl) {
+  const val = Number(radioEl.dataset.price);
+  document.getElementById('live-price').innerText = '₹' + val.toLocaleString('en-IN');
+}
+
+async function checkPin() {
+  const card = document.getElementById('product-card');
+  const store = card.dataset.store;
+  const productId = card.dataset.productId;
+  const pin = document.getElementById('pincode-input').value;
+
+  const res = await fetch(`/api/${store}/check-pincode?pincode=${encodeURIComponent(pin)}&product_id=${encodeURIComponent(productId)}`);
+  const data = await res.json();
+  const el = document.getElementById('pincode-result');
+  el.innerText = data.message;
+  el.style.color = data.deliverable ? '#16a34a' : '#dc2626';
+}
+</script>
+{% endblock %}

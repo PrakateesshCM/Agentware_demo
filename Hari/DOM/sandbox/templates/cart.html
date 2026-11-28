@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Cart — {{ store_meta.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Your Shopping Cart ({{ cart_count }} item{{ '' if cart_count == 1 else 's' }})</h2>
+  {% if cart_items %}
+  <table style="width:100%; border-collapse:collapse;">
+    {% for item in cart_items %}
+    <tr style="border-bottom:1px solid #e2e8f0;">
+      <td style="padding:10px;"><strong>{{ item.title }}</strong><br/><small>Variant: {{ item.variant }}</small></td>
+      <td>Qty: {{ item.qty }}</td>
+      <td><strong>₹{{ "{:,}".format(item.unit_price * item.qty) }}</strong></td>
+      <td>
+        <form action="/{{ store }}/cart/remove" method="post">
+          <input type="hidden" name="product_id" value="{{ item.product_id }}" />
+          <input type="hidden" name="variant" value="{{ item.variant }}" />
+          <button type="submit" class="btn btn-outline">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div style="text-align:right; margin-top:16px;">
+    <p>Subtotal: <strong>₹{{ "{:,}".format(totals.subtotal) }}</strong> · Delivery: <strong>₹{{ totals.delivery_fee }}</strong></p>
+    <h3>Total: ₹{{ "{:,}".format(totals.total) }}</h3>
+    <a href="/{{ store }}/checkout" class="btn">Proceed to Checkout →</a>
+  </div>
+  {% else %}
+  <p>Your cart is empty. <a href="/{{ store }}">Continue shopping</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

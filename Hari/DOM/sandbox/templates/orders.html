@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Orders — {{ store_meta.name }}{% endblock %}
+{% block content %}
+<h2>My Orders on {{ store_meta.name }}</h2>
+{% if placed %}<div class="card" style="background:#dcfce7; margin-bottom:16px;">Order <strong>{{ placed }}</strong> placed successfully!</div>{% endif %}
+{% if msg %}<div class="card" style="background:#dbeafe; margin-bottom:16px;">{{ msg }}</div>{% endif %}
+
+{% for o in orders %}
+<div class="card" style="margin-bottom:16px;">
+  <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+    <strong>{{ o.order_id }}</strong>
+    <span>Date: {{ o.date }} · Status: <strong>{{ o.status }}</strong></span>
+  </div>
+  <p style="font-size:13px; color:#475569;">{{ o.tracking_note }} · Ship to: {{ o.address }}</p>
+  <ul>
+    {% for item in o.items %}
+    <li>{{ item.title }} ({{ item.variant }}) × {{ item.qty }} — ₹{{ "{:,}".format(item.unit_price * item.qty) }}</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Total: ₹{{ "{:,}".format(o.total_inr) }}</strong></p>
+  <div style="display:flex; gap:10px;">
+    {% if o.cancellable %}
+    <form action="/{{ store }}/orders/{{ o.order_id }}/cancel" method="post">
+      <button type="submit" class="btn btn-danger">Cancel Order</button>
+    </form>
+    {% endif %}
+    {% if o.returnable %}
+    <form action="/{{ store }}/orders/{{ o.order_id }}/return" method="post" style="display:flex; gap:6px;">
+      <select name="reason" style="padding:6px;">
+        <option value="Size/Fit Issue">Size/Fit Issue</option>
+        <option value="Damaged Item">Damaged Item</option>
+        <option value="Not as Described">Not as Described</option>
+      </select>
+      <button type="submit" class="btn btn-dark">Request Return</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card">No orders yet on {{ store_meta.name }}.</div>
+{% endfor %}
+{% endblock %}

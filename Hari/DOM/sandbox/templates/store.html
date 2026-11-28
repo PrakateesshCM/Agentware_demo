@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .status-in { color: #16a34a; font-size: 12px; font-weight: 600; }
+  .status-out { color: #dc2626; font-size: 12px; font-weight: 600; }
+</style>
+
+{% if store == 'quickkart' and not user %}
+<div id="promo-modal" style="position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:99;">
+  <div class="card" style="max-width:360px; text-align:center;">
+    <h3>Welcome to QuickKart!</h3>
+    <p style="font-size:14px;">Sign in for extra discounts or continue browsing.</p>
+    <button class="btn" onclick="document.getElementById('promo-modal').remove()">✕ Close</button>
+  </div>
+</div>
+{% endif %}
+
+<div style="display:grid; grid-template-columns: 240px 1fr; gap:20px; align-items:start;">
+  <aside class="card">
+    <h3 style="margin-top:0;">Filters</h3>
+    <form action="/{{ store }}/search" method="get" style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+      <input type="hidden" name="q" value="{{ filters.q }}" />
+      <label>Category
+        <select name="category" style="width:100%; padding:6px;">
+          <option value="">All Categories</option>
+          {% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Color
+        <select name="color" style="width:100%; padding:6px;">
+          <option value="">All Colors</option>
+          {% for col in colors %}<option value="{{ col }}" {% if filters.color == col %}selected{% endif %}>{{ col }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Min Price (₹) <input type="number" name="min_price" value="{{ filters.min_price }}" style="width:100%; padding:6px;" /></label>
+      <label>Max Price (₹) <input type="number" name="max_price" value="{{ filters.max_price }}" style="width:100%; padding:6px;" /></label>
+      <label><input type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %} /> In Stock Only</label>
+      <label>Sort By
+        <select name="sort" style="width:100%; padding:6px;">
+          <option value="relevance" {% if filters.sort == 'relevance' %}selected{% endif %}>Relevance</option>
+          <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Customer Rating</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Apply Filters</button>
+      <a href="/{{ store }}" class="btn btn-outline" style="text-align:center;">Clear</a>
+    </form>
+  </aside>
+
+  <section>
+    <p style="margin-top:0;">Showing <strong>{{ products|length }}</strong> product(s)</p>
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:16px;">
+      {% for p in products %}
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <img src="{{ p.image_url }}" alt="{{ p.title }}" style="width:100%; height:180px; object-fit:cover; border-radius:6px;" />
+          <h4 style="margin:10px 0 6px; font-size:15px;">{{ p.title }}</h4>
+          <div style="font-size:18px; font-weight:800;">
+            ₹{{ "{:,}".format(p.price_inr) }}
+            <span style="font-size:12px; text-decoration:line-through; color:#64748b;">₹{{ "{:,}".format(p.mrp_inr) }}</span>
+          </div>
+          <div style="font-size:13px; color:#475569; margin:4px 0;">★ {{ p.rating }} ({{ p.reviews }} reviews)</div>
+          <div class="{{ 'status-in' if p.in_stock else 'status-out' }}">
+            {{ 'In Stock' if p.in_stock else 'Out of Stock' }} · {{ p.return_policy }}
+          </div>
+        </div>
+        <a href="/{{ store }}/product/{{ p.id }}" class="btn" style="margin-top:12px; text-align:center;">View Product</a>
+      </div>
+      {% else %}
+      <div class="card">No products match your filters.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

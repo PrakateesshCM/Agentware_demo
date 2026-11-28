@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Checkout — {{ store_meta.name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px; margin:0 auto;">
+  <h2>Checkout — {{ store_meta.name }}</h2>
+  {% if not cart_items %}
+    <p>No items in cart. <a href="/{{ store }}">Return to store</a>.</p>
+  {% else %}
+    <form action="/{{ store }}/checkout" method="get" style="display:flex; gap:8px; margin-bottom:16px;">
+      <input type="text" name="coupon" placeholder="Coupon code (SAVE10 or FLAT500)" value="{{ totals.coupon_code }}" style="flex:1; padding:8px;" />
+      <button type="submit" class="btn btn-outline">Apply Coupon</button>
+    </form>
+    {% if totals.coupon_msg %}<p style="font-size:13px; color:#2563eb;">{{ totals.coupon_msg }}</p>{% endif %}
+
+    <div style="background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:16px;">
+      <p>Subtotal: ₹{{ "{:,}".format(totals.subtotal) }} | Discount: -₹{{ "{:,}".format(totals.discount) }} | Delivery: ₹{{ totals.delivery_fee }}</p>
+      <h3 style="margin:0;">Final Payable Total: ₹{{ "{:,}".format(totals.total) }}</h3>
+    </div>
+
+    <form action="/{{ store }}/checkout/place-order" method="post" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="hidden" name="coupon" value="{{ totals.coupon_code }}" />
+      <label>Shipping Address
+        <input type="text" name="address" value="{{ user.address if user else '42 Anna Nagar, Madurai, TN 625001' }}" required style="width:100%; padding:8px; margin-top:4px;" />
+      </label>
+      <label>Payment Method
+        <select name="payment_method" style="width:100%; padding:8px; margin-top:4px;">
+          <option value="UPI">UPI (Sandbox Instant)</option>
+          <option value="COD">Cash on Delivery</option>
+          <option value="Card">Saved Test Card (•••• 4242)</option>
+        </select>
+      </label>
+      <button type="submit" id="place-order-btn" class="btn btn-danger" style="font-size:16px; padding:12px;">
+        Place Order &amp; Pay ₹{{ "{:,}".format(totals.total) }}
+      </button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
